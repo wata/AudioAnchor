@@ -3,6 +3,18 @@
     <channel>
         <title>AudioAnchor</title>
         <item>
+            <title>1.2.0</title>
+            <pubDate>Tue, 22 Dec 2026 16:36:17 +0900</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- When another device such as your iPhone takes your anchored AirPods, AudioAnchor now mutes your Mac's speakers until the AirPods come back, so your Mac's sound doesn't play out loud while you're wearing them. The menu shows which output is muted.
+- The Bluetooth permission prompt now explains that AudioAnchor uses Bluetooth to check whether your AirPods are in use by another device.
+- Removed a network security exception that the app didn't need.
+]]></description>
+            <enclosure url="https://github.com/wata/AudioAnchor/releases/download/1.2.0/AudioAnchor-1.2.0.zip" length="3698450" type="application/octet-stream" sparkle:edSignature="wtFQgsoyggWPZqbB6wtGQ9Vlxz0COtMOWlMrFYJlSbRlPkjSAYZ1j75vqdFOcwuaDFFoS/0KyqGP8hNIVhtmAw=="/>
+        </item>
+        <item>
             <title>1.1.1</title>
             <pubDate>Tue, 22 Dec 2026 14:10:11 +0900</pubDate>
             <sparkle:version>11</sparkle:version>
