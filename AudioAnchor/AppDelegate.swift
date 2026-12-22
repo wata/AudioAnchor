@@ -13,6 +13,7 @@ import IOBluetooth
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var deviceListObservation: AudioPropertyObservation?
+    private var defaultOutputObservation: AudioPropertyObservation?
     private var deviceObservations = [AudioPropertyObservation]()
     // 通知のたびに接続要求を重ねないよう、接続を試している機器を持っておく
     private var connectingDevice: IOBluetoothDevice?
@@ -40,23 +41,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         start()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        unmute()
+    }
+
     private func start() {
         stop()
 
         // Disable 中はデバイス一覧の変化を監視していないため、始めるたびに取り直す
         loadDevices()
-        setupMenu()
 
-        guard !Settings.isDisabled else { return }
+        guard !Settings.isDisabled else {
+            // Disable 中に AirPods が戻ってきても気づけないため、ミュートしたままにしない
+            unmute()
+            setupMenu()
+            return
+        }
 
-        setupDevice()
+        update()
         setupDeviceNotifications()
         deviceListObservation = AudioDevice.observeDeviceList { [weak self] in
             guard let self else { return }
             loadDevices()
-            setupMenu()
-            setupDevice()
+            update()
             setupDeviceNotifications()
+        }
+        // AirPods が一覧から消えたあとに macOS が既定の出力を切り替えるため、切り替わった先もミュートする
+        defaultOutputObservation = AudioDevice.observeDefaultDevice(.output) { [weak self] in
+            guard let self else { return }
+            updateMute()
+            setupMenu()
         }
         bluetoothConnectNotification = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(bluetoothDeviceConnected(_:device:)))
     }
@@ -69,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func stop() {
         deviceListObservation = nil
+        defaultOutputObservation = nil
         deviceObservations = []
         // IOBluetoothUserNotification は解放しても解除されないため、明示的に解除する
         bluetoothConnectNotification?.unregister()
@@ -79,24 +94,69 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /**
      Bluetooth では Mac につながっているのに Core Audio の出力先に現れないときは、iPhone などに AirPods を奪われている。
-     Mac が音声を使っていなければ、Mac で再生を始めたときに macOS が AirPods を取り戻すので警告しない。
-     他の出力先を使っているアプリがあると macOS は取り戻しを飛ばし (ログの "PredictiveRoute: Skip, Mac is not idle")、
-     公開 API では経路を取り戻せないため、ユーザーに知らせる。
      奪われて困るのは再生なので、出力の固定先だけを見る
      */
-    private var isAnchoredDeviceUnavailable: Bool {
+    private var isAnchoredDeviceTaken: Bool {
         let outputDevices = currentDevices[.output] ?? []
         guard
             !Settings.isDisabled,
             let anchoredDeviceName = Settings.anchoredDeviceName(for: .output),
-            !outputDevices.contains(where: { $0.name == anchoredDeviceName }),
-            outputDevices.contains(where: { $0.isRunningSomewhere })
+            !outputDevices.contains(where: { $0.name == anchoredDeviceName })
         else {
             return false
         }
         // 同じ名前のペアリング済み機器が複数あることがあるため、どれか1つでも接続していれば対象とみなす
         let devices = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
         return devices.contains { $0.displayName == anchoredDeviceName && $0.isConnected() }
+    }
+
+    /**
+     奪われている間に Mac で音を出しても、macOS が AirPods を取り戻すのはメディアの再生だけで、それも数秒かかる。
+     他の出力先を使っているアプリがあると取り戻しを飛ばし (ログの "PredictiveRoute: Skip, Mac is not idle")、
+     公開 API では経路を取り戻せない。ミュートで音が出ない理由が分かるよう、Mac が音を出そうとしている間はユーザーに知らせる
+     */
+    private var isAnchoredDeviceUnavailable: Bool {
+        isAnchoredDeviceTaken && (currentDevices[.output] ?? []).contains { $0.isRunningSomewhere }
+    }
+
+    private func update() {
+        setupDevice()
+        // ミュートを先に解くと、固定先に戻るまでの間にスピーカーから鳴るため、先に戻す
+        updateMute()
+        setupMenu()
+    }
+
+    /**
+     AirPods を奪われている間に Mac で音を出すと、効果音はずっと、メディアも取り戻すまでの数秒は Mac のスピーカーから鳴る (2026-12-22 に確認)。
+     AirPods を着けたまま周りに音が漏れないよう、その間は既定の出力をミュートする。
+     もともとミュートされていたデバイスは記録せず、戻すときにも触らない
+     */
+    private func updateMute() {
+        guard isAnchoredDeviceTaken else {
+            unmute()
+            return
+        }
+        let device = AudioDevice.defaultDevice(.output)
+        guard
+            !Settings.mutedDeviceNames.contains(device.name),
+            !device.isMuted,
+            device.setMuted(true)
+        else {
+            return
+        }
+        Settings.mutedDeviceNames.append(device.name)
+    }
+
+    /// 外したディスプレイなど一覧に無いデバイスは戻せないため、次に現れたときに戻せるよう名前を残す
+    private func unmute() {
+        let outputDevices = currentDevices[.output] ?? []
+        Settings.mutedDeviceNames = Settings.mutedDeviceNames.filter { name in
+            guard let device = outputDevices.first(where: { $0.name == name }) else {
+                return true
+            }
+            device.setMuted(false)
+            return false
+        }
     }
 
     private func setupMenu() {
@@ -133,7 +193,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 menu.addItem(item)
                 warningItem = item
                 // macOS が自分で取り返さない状態でも、コントロールセンターで選び直せば取り返せる (2026-12-22 に確認)
-                let hint = "Reselect in Control Center > Sound"
+                let mutedDeviceNames = Settings.mutedDeviceNames
+                let hint = mutedDeviceNames.isEmpty
+                    ? "Reselect in Control Center > Sound"
+                    : "\(mutedDeviceNames.joined(separator: ", ")) muted. Reselect in Control Center > Sound"
                 if #available(macOS 14.4, *) {
                     item.subtitle = hint
                 } else {
@@ -254,8 +317,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let disconnectNotification = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDeviceDisconnected(_:device:))) {
                 bluetoothDisconnectNotifications.append(disconnectNotification)
             }
-            setupMenu()
-            setupDevice()
+            update()
         }
     }
 
@@ -265,8 +327,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             notification.unregister()
             bluetoothDisconnectNotifications.removeAll { $0 === notification }
-            setupMenu()
-            setupDevice()
+            update()
         }
     }
 
@@ -279,8 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return $0.observeIsRunningSomewhere { [weak self] in
                 guard let self else { return }
                 // 再生の開始・停止で警告の表示も変わるため、メニューとアイコンも作り直す
-                setupMenu()
-                setupDevice()
+                update()
             }
         }
     }

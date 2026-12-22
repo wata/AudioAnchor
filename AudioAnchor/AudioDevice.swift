@@ -65,6 +65,15 @@ struct AudioDevice {
         id.value(for: kAudioDevicePropertyTransportType)
     }
 
+    var isMuted: Bool {
+        id.flag(for: kAudioDevicePropertyMute, scope: kAudioObjectPropertyScopeOutput)
+    }
+
+    /// 既定のデバイスが無いときは kAudioObjectUnknown になり、名前もミュートも取れない
+    static func defaultDevice(_ direction: AudioDirection) -> AudioDevice {
+        AudioDevice(id: AudioObjectID.system.value(for: direction.defaultDeviceSelectors[0]))
+    }
+
     private func channelCount(_ direction: AudioDirection) -> Int {
         var address = AudioObjectPropertyAddress(selector: kAudioDevicePropertyStreamConfiguration, scope: direction.scope)
         var size: UInt32 = 0
@@ -92,6 +101,22 @@ struct AudioDevice {
                 Logger.app.error("Failed to set default \(direction.title, privacy: .public) device: \(status, privacy: .public)")
             }
         }
+    }
+
+    /// 音量を変えずに音だけ止め、戻したときに元の音量で鳴るようにする。ミュートできないデバイス (HDMI など) では失敗する
+    @discardableResult
+    func setMuted(_ isMuted: Bool) -> Bool {
+        var address = AudioObjectPropertyAddress(selector: kAudioDevicePropertyMute, scope: kAudioObjectPropertyScopeOutput)
+        var value = UInt32(isMuted ? 1 : 0)
+        let status = AudioObjectSetPropertyData(id, &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value)
+        if status != noErr {
+            Logger.app.error("Failed to set mute of \(name, privacy: .public): \(status, privacy: .public)")
+        }
+        return status == noErr
+    }
+
+    static func observeDefaultDevice(_ direction: AudioDirection, _ handler: @escaping () -> Void) -> AudioPropertyObservation {
+        AudioPropertyObservation(objectID: .system, selector: direction.defaultDeviceSelectors[0], handler: handler)
     }
 
     static func observeDeviceList(_ handler: @escaping () -> Void) -> AudioPropertyObservation {
@@ -171,8 +196,8 @@ private extension AudioObjectID {
     }
 
     /// 読めないときは 0 (真偽値なら使用中ではない、種類なら不明) として扱う
-    func value(for selector: AudioObjectPropertySelector) -> UInt32 {
-        var address = AudioObjectPropertyAddress(selector: selector)
+    func value(for selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> UInt32 {
+        var address = AudioObjectPropertyAddress(selector: selector, scope: scope)
         var value: UInt32 = 0
         var size = UInt32(MemoryLayout<UInt32>.size)
         guard AudioObjectGetPropertyData(self, &address, 0, nil, &size, &value) == noErr else {
@@ -182,8 +207,8 @@ private extension AudioObjectID {
     }
 
     /// Core Audio の真偽値は UInt32 で返る
-    func flag(for selector: AudioObjectPropertySelector) -> Bool {
-        value(for: selector) != 0
+    func flag(for selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> Bool {
+        value(for: selector, scope: scope) != 0
     }
 }
 

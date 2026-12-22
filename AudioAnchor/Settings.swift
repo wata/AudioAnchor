@@ -61,11 +61,22 @@ enum Settings {
     static func setAnchoredDeviceName(_ name: String?, for direction: AudioDirection) {
         UserDefaults.standard.set(name, forKey: .anchoredDeviceName(for: direction))
     }
+
+    /// 終了やクラッシュのあとでも、AudioAnchor がミュートしたデバイスだけを戻せるよう保存する
+    static var mutedDeviceNames: [String] {
+        get {
+            UserDefaults.standard.stringArray(forKey: .mutedDeviceNames) ?? []
+        }
+        set {
+            UserDefaults.standard.set(newValue, forKey: .mutedDeviceNames)
+        }
+    }
 }
 
 fileprivate extension String {
     static let isDisabled = "isDisabled"
     static let hasMigratedLaunchAtLogin = "LaunchAtLogin__hasMigrated"
+    static let mutedDeviceNames = "mutedDeviceNames"
 
     /// 入力の固定を足す前から出力の固定先を保存しているキーは、更新しても固定先が外れないようそのまま使う
     static func anchoredDeviceName(for direction: AudioDirection) -> String {
