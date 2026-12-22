@@ -2,9 +2,9 @@
 
 <img src="assets/icon.png" width="128" height="128" alt="AudioAnchor icon">
 
-A Mac menu bar app that keeps your sound output on the device you choose.
+A Mac menu bar app that keeps your sound output and microphone on the devices you choose.
 
-With AirPods automatic switching, your AirPods can move to your iPhone, and the next time you play something on your Mac it comes out of the built-in speakers instead. Plugging in a display or another audio device can move the output too. AudioAnchor lets you anchor the output to one device, like your AirPods, and switches it back whenever macOS moves it somewhere else.
+macOS moves your sound around on its own. Plug in a display or an audio interface and the output switches to it; connect AirPods and the microphone moves to them too. AudioAnchor lets you anchor the output and the input to the devices you pick, and switches them back whenever macOS moves them somewhere else.
 
 **[Download the latest version](https://github.com/wata/AudioAnchor/releases/latest)** — signed and notarized, with automatic updates.
 
