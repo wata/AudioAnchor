@@ -10,7 +10,7 @@ It also keeps your output and microphone on the devices you pick. Plug in a disp
 
 **[Download the latest version](https://github.com/wata/AudioAnchor/releases/latest)** — signed and notarized, with automatic updates.
 
-<img src="screenshots/screenshot-1.png" width="317" alt="AudioAnchor menu">
+<img src="screenshots/screenshot-1.png" width="295" alt="AudioAnchor menu">
 
 ## Features
 

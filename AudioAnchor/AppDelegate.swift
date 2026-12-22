@@ -192,14 +192,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 menu.addItem(item)
                 warningItem = item
                 // macOS が自分で取り返さない状態でも、コントロールセンターで選び直せば取り返せる (2026-12-22 に確認)
+                var hints = ["Reselect in Control Center > Sound"]
                 let mutedDeviceNames = Settings.mutedDeviceNames
-                let hint = mutedDeviceNames.isEmpty
-                    ? "Reselect in Control Center > Sound"
-                    : "\(mutedDeviceNames.joined(separator: ", ")) muted. Reselect in Control Center > Sound"
+                if !mutedDeviceNames.isEmpty {
+                    hints.insert("\(mutedDeviceNames.joined(separator: ", ")) muted", at: 0)
+                }
+                // 1行にまとめるとメニューの幅で途中から折り返されて読みにくいため、文ごとに行を分ける
                 if #available(macOS 14.4, *) {
-                    item.subtitle = hint
+                    item.subtitle = hints.joined(separator: "\n")
                 } else {
-                    menu.addItem(makeMenuItem(title: hint, selector: nil))
+                    for hint in hints {
+                        menu.addItem(makeMenuItem(title: hint, selector: nil))
+                    }
                 }
             }
             menu.addItem(.separator())
