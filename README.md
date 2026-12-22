@@ -8,7 +8,7 @@ With AirPods automatic switching, your AirPods can move to your iPhone, and the 
 
 **[Download the latest version](https://github.com/wata/AudioAnchor/releases/latest)** — signed and notarized, with automatic updates.
 
-![Screenshot 1](screenshots/screenshot-1.png)
+<img src="screenshots/screenshot-1.png" width="317" alt="AudioAnchor menu">
 
 ## Features
 
