@@ -3,6 +3,16 @@
     <channel>
         <title>AudioAnchor</title>
         <item>
+            <title>1.2.1</title>
+            <pubDate>Tue, 22 Dec 2026 17:29:13 +0900</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[- The hint under the warning in the menu now shows which output is muted and how to get your AirPods back on separate lines, so it no longer wraps in the middle.
+]]></description>
+            <enclosure url="https://github.com/wata/AudioAnchor/releases/download/1.2.1/AudioAnchor-1.2.1.zip" length="3699158" type="application/octet-stream" sparkle:edSignature="B6j/Tc5DGaWRoyXhBXZltUjyP7c60H5oB7ci3QKynH409n7jq77zV5bLmxd+ygFFNkCGP1h5ZPrh4aRwr8f1Dg=="/>
+        </item>
+        <item>
             <title>1.2.0</title>
             <pubDate>Tue, 22 Dec 2026 16:36:17 +0900</pubDate>
             <sparkle:version>12</sparkle:version>
