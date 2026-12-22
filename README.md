@@ -2,9 +2,11 @@
 
 <img src="assets/icon.png" width="128" height="128" alt="AudioAnchor icon">
 
-A Mac menu bar app that keeps your sound output and microphone on the devices you choose.
+A Mac menu bar app that keeps your Mac's sound in your AirPods, not out loud from the speakers.
 
-macOS moves your sound around on its own. Plug in a display or an audio interface and the output switches to it; connect AirPods and the microphone moves to them too. AudioAnchor lets you anchor the output and the input to the devices you pick, and switches them back whenever macOS moves them somewhere else.
+When your iPhone takes over your AirPods, your Mac falls back to its built-in speakers. Anything you play on your Mac comes out loud while you're still wearing your AirPods. AudioAnchor mutes the speakers, and switches to your AirPods as soon as they come back.
+
+It also keeps your output and microphone on the devices you pick. Plug in a display or an audio interface and macOS switches the output to it; connect AirPods and the microphone moves to them too. AudioAnchor switches them back.
 
 **[Download the latest version](https://github.com/wata/AudioAnchor/releases/latest)** — signed and notarized, with automatic updates.
 
@@ -12,10 +14,11 @@ macOS moves your sound around on its own. Plug in a display or an audio interfac
 
 ## Features
 
+- **Keeps your Mac quiet while your AirPods are elsewhere**: when another device such as your iPhone takes your anchored AirPods, AudioAnchor mutes the output your Mac falls back to. When the AirPods come back to your Mac, it switches to them and unmutes the output. It also unmutes it when you put them in the case or when you choose Disable or Quit. Outputs that were already muted are left alone.
 - **Anchor to one output device**: pick it from the menu bar. When another output starts playing or the list of devices changes, AudioAnchor switches the output back to your device.
 - **Anchor the microphone too**: pick an input device the same way, for example to keep a USB or webcam mic after it is unplugged and plugged back in, or to keep the built-in mic when AirPods connect.
 - **Sound effects follow too**: both the main output and the output for alerts and sound effects are switched.
-- **Tells you when it can't switch back**: if your anchored AirPods are connected but in use by another device, and an app on your Mac keeps another output open, macOS won't give them back. The menu bar icon gets a warning badge, and the menu shows which app is blocking them. Select your AirPods again in Control Center > Sound to get them back.
+- **Tells you how to get them back**: while your AirPods are in use by another device and something on your Mac tries to play, the menu bar icon gets a warning badge. The menu shows which app is playing and which output is muted. Select your AirPods again in Control Center > Sound to get them back. If an app on your Mac keeps an output open, macOS won't take the AirPods back on its own, so this is the way to get them.
 - **Disable anytime** from the menu, without losing your choice. While disabled, choosing a device in the menu still switches to it once.
 - Launch at Login.
 - Free and open source. No account, no analytics.
