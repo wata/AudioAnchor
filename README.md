@@ -16,7 +16,7 @@ With AirPods automatic switching, your AirPods can move to your iPhone, and the 
 - **Anchor the microphone too**: pick an input device the same way, for example to keep a USB or webcam mic after it is unplugged and plugged back in, or to keep the built-in mic when AirPods connect.
 - **Sound effects follow too**: both the main output and the output for alerts and sound effects are switched.
 - **Brings back Bluetooth devices**: if your anchored device is a paired Bluetooth device that isn't connected, for example AirPods that went to your iPhone, AudioAnchor asks your Mac to connect to it.
-- **Tells you when it can't switch back**: if your anchored AirPods are connected but in use by another device, and an app on your Mac keeps another output open, macOS won't give them back. The menu bar icon gets a warning badge, and the menu shows which app is blocking them.
+- **Tells you when it can't switch back**: if your anchored AirPods are connected but in use by another device, and an app on your Mac keeps another output open, macOS won't give them back. The menu bar icon gets a warning badge, and the menu shows which app is blocking them. Select your AirPods again in Control Center > Sound to get them back.
 - **Disable anytime** from the menu, without losing your choice. While disabled, choosing a device in the menu still switches to it once.
 - Launch at Login.
 - Free and open source. No account, no analytics.

@@ -123,6 +123,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 updateWarning(item, anchoredDeviceName: anchoredDeviceName)
                 menu.addItem(item)
                 warningItem = item
+                // macOS が自分で取り返さない状態でも、コントロールセンターで選び直せば取り返せる (2026-12-22 に確認)
+                menu.addItem(makeMenuItem(title: "Reselect in Control Center > Sound", selector: nil))
             }
             menu.addItem(.separator())
         }
@@ -139,7 +141,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /**
      音を出していないアプリでも出力を開いていれば macOS は AirPods を取り戻さないため、そのアプリを名指しして閉じる手がかりにする。
-     メニューの幅を広げないよう、行には原因だけを出し、操作方法はツールチップに回す。
      ヘルパープロセスなどで同じ名前が並ばないよう、重複は除く。
      通知音を鳴らす systemsoundserverd など root のプロセスは名前を取れず、鳴らすのも一瞬なので除く
      */
@@ -150,10 +151,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if names.isEmpty {
             item.title = "⚠️ \(anchoredDeviceName) is unavailable"
-            item.toolTip = "Select \(anchoredDeviceName) in Control Center > Sound."
         } else {
             item.title = "⚠️ \(names.joined(separator: ", ")) is blocking \(anchoredDeviceName)"
-            item.toolTip = "Quit it or select \(anchoredDeviceName) in Control Center > Sound."
         }
     }
 
