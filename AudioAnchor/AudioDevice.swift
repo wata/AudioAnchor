@@ -61,6 +61,10 @@ struct AudioDevice {
         id.flag(for: kAudioDevicePropertyDeviceIsRunningSomewhere)
     }
 
+    var transportType: UInt32 {
+        id.value(for: kAudioDevicePropertyTransportType)
+    }
+
     private func channelCount(_ direction: AudioDirection) -> Int {
         var address = AudioObjectPropertyAddress(selector: kAudioDevicePropertyStreamConfiguration, scope: direction.scope)
         var size: UInt32 = 0
@@ -166,15 +170,20 @@ private extension AudioObjectID {
         return ids
     }
 
-    /// Core Audio の真偽値は UInt32 で返る。読めないときは使用中ではないものとして扱う
-    func flag(for selector: AudioObjectPropertySelector) -> Bool {
+    /// 読めないときは 0 (真偽値なら使用中ではない、種類なら不明) として扱う
+    func value(for selector: AudioObjectPropertySelector) -> UInt32 {
         var address = AudioObjectPropertyAddress(selector: selector)
         var value: UInt32 = 0
         var size = UInt32(MemoryLayout<UInt32>.size)
         guard AudioObjectGetPropertyData(self, &address, 0, nil, &size, &value) == noErr else {
-            return false
+            return 0
         }
-        return value != 0
+        return value
+    }
+
+    /// Core Audio の真偽値は UInt32 で返る
+    func flag(for selector: AudioObjectPropertySelector) -> Bool {
+        value(for: selector) != 0
     }
 }
 

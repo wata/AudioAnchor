@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return image
     }()
     private lazy var badgedIcon = icon.badged()
+    // 灰色の説明文の中でも目に入るよう、警告だけは色付きで描く
+    private lazy var warningImage = NSImage.menuIcon("exclamationmark.triangle.fill", isMulticolor: true)
     private weak var warningItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -101,14 +103,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? ""
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        menu.addItem(makeMenuItem(title: "Disable", selector: #selector(AppDelegate.toggleDisable(_:)), isOn: Settings.isDisabled))
+        menu.addItem(makeMenuItem(title: "Disable", selector: #selector(AppDelegate.toggleDisable(_:)), symbolName: "pause.circle", isOn: Settings.isDisabled))
         menu.addItem(.separator())
         let isUnavailable = isAnchoredDeviceUnavailable
         for direction in AudioDirection.allCases {
-            menu.addItem(makeMenuItem(title: direction.title, selector: nil))
+            menu.addItem(makeSectionHeader(title: direction.title))
             let anchoredDeviceName = Settings.anchoredDeviceName(for: direction)
             for device in currentDevices[direction] ?? [] {
-                let item = makeMenuItem(title: device.name, selector: #selector(AppDelegate.anchor(_:)), isOn: device.name == anchoredDeviceName)
+                let item = makeMenuItem(
+                    title: device.name,
+                    selector: #selector(AppDelegate.anchor(_:)),
+                    symbolName: device.symbolName(direction),
+                    isOn: device.name == anchoredDeviceName
+                )
                 // 入出力の両方を持つデバイスは両方の一覧に同じ名前で並ぶため、どちらの行かを持たせる
                 item.representedObject = direction
                 menu.addItem(item)
@@ -120,19 +127,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             {
                 // 出力先の行と同じ見た目にすると使えるように見えてしまうため、固定先は行にせず説明の中で名前を出す
                 let item = makeMenuItem(title: "", selector: nil)
+                item.image = warningImage
+                showImage(of: item)
                 updateWarning(item, anchoredDeviceName: anchoredDeviceName)
                 menu.addItem(item)
                 warningItem = item
                 // macOS が自分で取り返さない状態でも、コントロールセンターで選び直せば取り返せる (2026-12-22 に確認)
-                menu.addItem(makeMenuItem(title: "Reselect in Control Center > Sound", selector: nil))
+                let hint = "Reselect in Control Center > Sound"
+                if #available(macOS 14.4, *) {
+                    item.subtitle = hint
+                } else {
+                    menu.addItem(makeMenuItem(title: hint, selector: nil))
+                }
             }
             menu.addItem(.separator())
         }
-        menu.addItem(makeMenuItem(title: "Check for Updates...", selector: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), target: updaterController))
+        menu.addItem(makeMenuItem(
+            title: "Check for Updates…",
+            selector: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
+            target: updaterController,
+            symbolName: "arrow.triangle.2.circlepath"
+        ))
+        menu.addItem(makeMenuItem(title: "Launch at Login", selector: #selector(AppDelegate.toggleLaunchAtLogin(_:)), symbolName: "power", isOn: Settings.isLaunchAtLoginEnabled))
+        menu.addItem(makeMenuItem(title: "About \(name) \(version)", selector: #selector(AppDelegate.openGitHub(_:)), symbolName: "info.circle"))
         menu.addItem(.separator())
-        menu.addItem(makeMenuItem(title: "Launch at Login", selector: #selector(AppDelegate.toggleLaunchAtLogin(_:)), isOn: Settings.isLaunchAtLoginEnabled))
-        menu.addItem(makeMenuItem(title: "About \(name) \(version)", selector: #selector(AppDelegate.openGitHub(_:))))
-        menu.addItem(makeMenuItem(title: "Quit", selector: #selector(AppDelegate.quit(_:))))
+        menu.addItem(makeMenuItem(title: "Quit \(name)", selector: #selector(AppDelegate.quit(_:)), keyEquivalent: "q"))
         menu.delegate = self
         statusItem.menu = menu
         // メニューを開かなくても気づけるよう、固定先が使えない間はアイコンにバッジを付ける
@@ -150,15 +169,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             names.append(name)
         }
         if names.isEmpty {
-            item.title = "⚠️ \(anchoredDeviceName) is unavailable"
+            item.title = "\(anchoredDeviceName) is unavailable"
         } else {
-            item.title = "⚠️ \(names.joined(separator: ", ")) is blocking \(anchoredDeviceName)"
+            item.title = "\(names.joined(separator: ", ")) is blocking \(anchoredDeviceName)"
         }
     }
 
-    private func makeMenuItem(title: String, selector: Selector?, target: AnyObject? = nil, isOn: Bool? = nil) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: selector, keyEquivalent: "")
+    /// macOS 14 からの見出しは項目より小さい灰色の文字で描かれ、選べる行と見分けやすい
+    private func makeSectionHeader(title: String) -> NSMenuItem {
+        if #available(macOS 14, *) {
+            return .sectionHeader(title: title)
+        } else {
+            return makeMenuItem(title: title, selector: nil)
+        }
+    }
+
+    /// macOS 27 からはメニュー項目の画像が既定で隠れるため、出すものは明示する
+    private func showImage(of item: NSMenuItem) {
+        if #available(macOS 27, *) {
+            item.preferredImageVisibility = .visible
+        }
+    }
+
+    private func makeMenuItem(
+        title: String,
+        selector: Selector?,
+        target: AnyObject? = nil,
+        symbolName: String? = nil,
+        isOn: Bool? = nil,
+        keyEquivalent: String = ""
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: selector, keyEquivalent: keyEquivalent)
         item.target = target
+        if let symbolName {
+            item.image = NSImage.menuIcon(symbolName)
+            showImage(of: item)
+        }
         if let isOn {
             item.state = isOn ? .on : .off
         }
@@ -286,13 +332,78 @@ extension AppDelegate: NSMenuDelegate {
     }
 }
 
+private extension AudioDevice {
+    /**
+     コントロールセンターのサウンドと同じく、行の頭で機器の種類が分かるようにする。
+     AirPods は型ごとに記号があるが Core Audio からは見分けられないため、名前で判断する。名前を変えていれば headphones になる
+     */
+    func symbolName(_ direction: AudioDirection) -> String {
+        switch transportType {
+        case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE:
+            // "AirPods Pro" は "AirPods" にも当てはまるため、順番を保つ KeyValuePairs で長い名前から照らす
+            let airPodsSymbolNames: KeyValuePairs = [
+                "AirPods Max": "airpodsmax",
+                "AirPods Pro": "airpodspro",
+                "AirPods": "airpods",
+            ]
+            return airPodsSymbolNames.first { name.contains($0.key) }?.value ?? "headphones"
+
+        case kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort:
+            return "display"
+
+        case kAudioDeviceTransportTypeAirPlay:
+            return "airplayaudio"
+
+        case kAudioDeviceTransportTypeContinuityCaptureWired, kAudioDeviceTransportTypeContinuityCaptureWireless:
+            return "iphone"
+
+        case kAudioDeviceTransportTypeVirtual, kAudioDeviceTransportTypeAggregate, kAudioDeviceTransportTypeAutoAggregate:
+            return "waveform"
+
+        default:
+            return direction == .output ? "speaker.wave.2" : "mic"
+        }
+    }
+}
+
 private enum StatusIcon {
     static let size = NSSize(width: 17, height: 17)
     static let badgePointSize: CGFloat = 8
     static let badgeCutoutWidth: CGFloat = 1.5
 }
 
+private enum MenuIcon {
+    static let size = NSSize(width: 20, height: 20)
+    static let pointSize: CGFloat = 15
+}
+
 private extension NSImage {
+    /**
+     macOS 27 は記号の画像をメニューの決まった大きさに縮めて描き、pointSize を指定しても変わらない。
+     項目の文字と釣り合う大きさで見せるため、記号を決まった大きさの画像に描き直す。
+     色付きの警告以外は、明暗やハイライトに合わせて色が変わるよう template にする
+     */
+    static func menuIcon(_ symbolName: String, isMulticolor: Bool = false) -> NSImage? {
+        var configuration = SymbolConfiguration(pointSize: MenuIcon.pointSize, weight: .regular)
+        if isMulticolor {
+            configuration = configuration.applying(.preferringMulticolor())
+        }
+        guard let symbol = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)?.withSymbolConfiguration(configuration) else {
+            return nil
+        }
+        let image = NSImage(size: MenuIcon.size, flipped: false) { rect in
+            symbol.draw(in: NSRect(
+                x: rect.midX - symbol.size.width / 2,
+                y: rect.midY - symbol.size.height / 2,
+                width: symbol.size.width,
+                height: symbol.size.height
+            ))
+            return true
+        }
+        image.isTemplate = !isMulticolor
+        return image
+    }
+
     /**
      メニューバーの明暗に合わせて色が変わるよう、バッジ付きでも template のまま保つ。
      バッジの周りを切り抜くのは、錨の線と重なってもバッジの形が読めるようにするため
