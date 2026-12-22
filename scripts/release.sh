@@ -15,7 +15,7 @@ usage() {
     cat <<EOF
 Usage: ./scripts/release.sh <version> [OPTIONS]
 
-バージョンを上げて Release ビルドし、zip と appcast-v1.xml を作って GitHub Release に公開する
+バージョンを上げて Release ビルドし、zip と appcast-v1.xml を作って GitHub Release に公開し、Homebrew cask を更新する
 
 ARGUMENTS:
   <version>     新しいバージョン（X.Y.Z 形式）。今と同じバージョンならビルド番号だけ上げ、タグは <version>-<ビルド番号> にする
@@ -24,6 +24,13 @@ OPTIONS:
   --notes <file>  リリースノート（.md / .html / .txt）。appcast と GitHub Release の両方に使う
   --no-publish    zip と appcast-v1.xml を作ったところで止める（コミット・公開しない）
   -h, --help      このヘルプを表示
+
+ENVIRONMENT:
+  NOTARY_PROFILE    notarytool のキーチェーンプロファイル（既定: wata-notary）
+  HOMEBREW_TAP_DIR  wata/homebrew-tap の場所（既定: brew --repository wata/tap）
+
+コミット前に失敗したときの戻し方:
+  git checkout -- AudioAnchor.xcodeproj/project.pbxproj appcast-v1.xml && rm -rf dist/v1/<タグ>
 EOF
 }
 
@@ -146,7 +153,8 @@ xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
 UPDATE_CASK=false
 if [[ "$PUBLISH" == true && "$TAG" == "$VERSION" ]]; then
     UPDATE_CASK=true
-    TAP_DIR="${HOMEBREW_TAP_DIR:-$(brew --repository wata/tap 2>/dev/null)}"
+    # brew が無いと set -e でメッセージなしに止まるので、失敗は次の行の存在チェックで知らせる
+    TAP_DIR="${HOMEBREW_TAP_DIR:-$(brew --repository wata/tap 2>/dev/null || true)}"
     [[ -f "$TAP_DIR/$CASK_FILE" ]] || fail "Homebrew tap に $CASK_FILE がありません（brew tap wata/tap するか HOMEBREW_TAP_DIR を指定）: $TAP_DIR"
     [[ "$(git -C "$TAP_DIR" branch --show-current)" == "main" ]] || fail "$TAP_DIR が main ブランチではありません"
     git -C "$TAP_DIR" fetch --quiet origin
@@ -265,18 +273,21 @@ if [[ "$PUBLISH" == false ]]; then
 fi
 
 step "コミットしてタグを push"
-git add "$PBXPROJ"
-git add "$APPCAST"
+git add "$PBXPROJ" "$APPCAST"
 git commit -m "Release $TITLE"
 git tag "$TAG"
-git push origin main "$TAG"
+# アプリは main の appcast を見るので、zip を Release に載せるまで main は push しない（先に push すると、ダウンロードできない更新が配られる）
+git push origin "$TAG"
 
 step "GitHub Release を作成"
 if [[ -n "$NOTES" ]]; then
-    gh release create "$TAG" "$ZIP" --repo "$REPO" --title "$TITLE" --notes-file "$NOTES"
+    gh release create "$TAG" "$ZIP" --repo "$REPO" --title "$TITLE" --notes-file "$NOTES" --verify-tag
 else
-    gh release create "$TAG" "$ZIP" --repo "$REPO" --title "$TITLE" --generate-notes
+    gh release create "$TAG" "$ZIP" --repo "$REPO" --title "$TITLE" --generate-notes --verify-tag
 fi
+
+step "main を push"
+git push origin main
 
 if [[ "$UPDATE_CASK" == true ]]; then
     step "Homebrew cask を $VERSION に更新"

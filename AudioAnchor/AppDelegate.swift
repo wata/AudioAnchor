@@ -106,8 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return false
         }
         // 同じ名前のペアリング済み機器が複数あることがあるため、どれか1つでも接続していれば対象とみなす
-        let devices = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []
-        return devices.contains { $0.displayName == anchoredDeviceName && $0.isConnected() }
+        return IOBluetoothDevice.paired(named: anchoredDeviceName).contains { $0.isConnected() }
     }
 
     /**
@@ -227,10 +226,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
      通知音を鳴らす systemsoundserverd など root のプロセスは名前を取れず、鳴らすのも一瞬なので除く
      */
     private func updateWarning(_ item: NSMenuItem, anchoredDeviceName: String) {
-        var names = [String]()
-        for name in AudioProcess.runningOutput.map(\.name) where !name.isEmpty && !names.contains(name) {
-            names.append(name)
-        }
+        var seenNames = Set<String>()
+        let names = AudioProcess.runningOutput.map(\.name).filter { !$0.isEmpty && seenNames.insert($0).inserted }
         if names.isEmpty {
             item.title = "\(anchoredDeviceName) is unavailable"
         } else {
@@ -292,7 +289,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func connectBluetoothDevice(named name: String) {
         guard
             connectingDevice == nil,
-            let device = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice])?.first(where: { $0.displayName == name }),
+            let device = IOBluetoothDevice.paired(named: name).first,
             !device.isConnected()
         else {
             return
@@ -333,16 +330,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func setupDeviceNotifications() {
         let anchoredDeviceName = Settings.anchoredDeviceName(for: .output)
-        deviceObservations = (currentDevices[.output] ?? []).compactMap {
-            guard $0.name != anchoredDeviceName else {
-                return nil
+        deviceObservations = (currentDevices[.output] ?? [])
+            .filter { $0.name != anchoredDeviceName }
+            .map {
+                $0.observeIsRunningSomewhere { [weak self] in
+                    guard let self else { return }
+                    // 再生の開始・停止で警告の表示も変わるため、メニューとアイコンも作り直す
+                    update()
+                }
             }
-            return $0.observeIsRunningSomewhere { [weak self] in
-                guard let self else { return }
-                // 再生の開始・停止で警告の表示も変わるため、メニューとアイコンも作り直す
-                update()
-            }
-        }
     }
 
     @objc private func toggleDisable(_ sender: NSMenuItem) {
@@ -496,9 +492,14 @@ private extension IOBluetoothDevice {
      */
     var displayName: String? {
         let selector = NSSelectorFromString("getDisplayName")
-        guard responds(to: selector) else {
+        if responds(to: selector) {
+            return perform(selector)?.takeUnretainedValue() as? String ?? name
+        } else {
             return name
         }
-        return perform(selector)?.takeUnretainedValue() as? String ?? name
+    }
+
+    static func paired(named name: String) -> [IOBluetoothDevice] {
+        (pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.displayName == name }
     }
 }

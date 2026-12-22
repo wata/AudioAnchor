@@ -35,11 +35,6 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>AudioAnchor uses Bluetooth to reconnect your selected audio device.</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
+	<string>AudioAnchor uses Bluetooth to check whether your AirPods are in use by another device and to reconnect them.</string>
 </dict>
 </plist>

@@ -81,6 +81,12 @@ ditto "$BUILT_APP" "$INSTALLED_APP"
 if [[ "$LAUNCH" == true ]]; then
     step "起動"
     open "$INSTALLED_APP"
+    # 起動直後に落ちる不具合を見逃さないよう、少し待ってから動いていることを確かめる
+    sleep 3
+    if ! pgrep -xf "$INSTALLED_BINARY" >/dev/null; then
+        echo -e "${RED}AudioAnchor が起動後 3 秒以内に終了しました（~/Library/Logs/DiagnosticReports を確認）${NC}" >&2
+        exit 1
+    fi
 fi
 
 echo -e "${GREEN}インストール完了: $INSTALLED_APP${NC}"

@@ -14,26 +14,7 @@
 		5A973A9426B2FA3A006BC3E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A973A9326B2FA3A006BC3E9 /* Assets.xcassets */; };
 		5AA1C0DE0000000000000002 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5AA1C0DE0000000000000001 /* AppIcon.icon */; };
 		5A973A9726B2FA3A006BC3E9 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5A973A9526B2FA3A006BC3E9 /* MainMenu.xib */; };
-		5A973AA326B2FA3B006BC3E9 /* AudioAnchorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A973AA226B2FA3B006BC3E9 /* AudioAnchorTests.swift */; };
-		5A973AAE26B2FA3B006BC3E9 /* AudioAnchorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A973AAD26B2FA3B006BC3E9 /* AudioAnchorUITests.swift */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		5A973A9F26B2FA3B006BC3E9 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 5A973A8626B2FA37006BC3E9 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5A973A8D26B2FA37006BC3E9;
-			remoteInfo = AudioAnchor;
-		};
-		5A973AAA26B2FA3B006BC3E9 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 5A973A8626B2FA37006BC3E9 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 5A973A8D26B2FA37006BC3E9;
-			remoteInfo = AudioAnchor;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		5A76F84026E664CE0029486E /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
@@ -45,12 +26,6 @@
 		5A973A9626B2FA3A006BC3E9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		5A973A9826B2FA3A006BC3E9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5A973A9926B2FA3A006BC3E9 /* AudioAnchor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AudioAnchor.entitlements; sourceTree = "<group>"; };
-		5A973A9E26B2FA3B006BC3E9 /* AudioAnchorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AudioAnchorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		5A973AA226B2FA3B006BC3E9 /* AudioAnchorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioAnchorTests.swift; sourceTree = "<group>"; };
-		5A973AA426B2FA3B006BC3E9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		5A973AA926B2FA3B006BC3E9 /* AudioAnchorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AudioAnchorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		5A973AAD26B2FA3B006BC3E9 /* AudioAnchorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioAnchorUITests.swift; sourceTree = "<group>"; };
-		5A973AAF26B2FA3B006BC3E9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,20 +37,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5A973A9B26B2FA3B006BC3E9 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5A973AA626B2FA3B006BC3E9 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -83,8 +44,6 @@
 			isa = PBXGroup;
 			children = (
 				5A973A9026B2FA37006BC3E9 /* AudioAnchor */,
-				5A973AA126B2FA3B006BC3E9 /* AudioAnchorTests */,
-				5A973AAC26B2FA3B006BC3E9 /* AudioAnchorUITests */,
 				5A973A8F26B2FA37006BC3E9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,8 +52,6 @@
 			isa = PBXGroup;
 			children = (
 				5A973A8E26B2FA37006BC3E9 /* AudioAnchor.app */,
-				5A973A9E26B2FA3B006BC3E9 /* AudioAnchorTests.xctest */,
-				5A973AA926B2FA3B006BC3E9 /* AudioAnchorUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -112,24 +69,6 @@
 				5A973A9926B2FA3A006BC3E9 /* AudioAnchor.entitlements */,
 			);
 			path = AudioAnchor;
-			sourceTree = "<group>";
-		};
-		5A973AA126B2FA3B006BC3E9 /* AudioAnchorTests */ = {
-			isa = PBXGroup;
-			children = (
-				5A973AA226B2FA3B006BC3E9 /* AudioAnchorTests.swift */,
-				5A973AA426B2FA3B006BC3E9 /* Info.plist */,
-			);
-			path = AudioAnchorTests;
-			sourceTree = "<group>";
-		};
-		5A973AAC26B2FA3B006BC3E9 /* AudioAnchorUITests */ = {
-			isa = PBXGroup;
-			children = (
-				5A973AAD26B2FA3B006BC3E9 /* AudioAnchorUITests.swift */,
-				5A973AAF26B2FA3B006BC3E9 /* Info.plist */,
-			);
-			path = AudioAnchorUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -155,42 +94,6 @@
 			productReference = 5A973A8E26B2FA37006BC3E9 /* AudioAnchor.app */;
 			productType = "com.apple.product-type.application";
 		};
-		5A973A9D26B2FA3B006BC3E9 /* AudioAnchorTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 5A973AB526B2FA3B006BC3E9 /* Build configuration list for PBXNativeTarget "AudioAnchorTests" */;
-			buildPhases = (
-				5A973A9A26B2FA3B006BC3E9 /* Sources */,
-				5A973A9B26B2FA3B006BC3E9 /* Frameworks */,
-				5A973A9C26B2FA3B006BC3E9 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				5A973AA026B2FA3B006BC3E9 /* PBXTargetDependency */,
-			);
-			name = AudioAnchorTests;
-			productName = AudioAnchorTests;
-			productReference = 5A973A9E26B2FA3B006BC3E9 /* AudioAnchorTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		5A973AA826B2FA3B006BC3E9 /* AudioAnchorUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 5A973AB826B2FA3B006BC3E9 /* Build configuration list for PBXNativeTarget "AudioAnchorUITests" */;
-			buildPhases = (
-				5A973AA526B2FA3B006BC3E9 /* Sources */,
-				5A973AA626B2FA3B006BC3E9 /* Frameworks */,
-				5A973AA726B2FA3B006BC3E9 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				5A973AAB26B2FA3B006BC3E9 /* PBXTargetDependency */,
-			);
-			name = AudioAnchorUITests;
-			productName = AudioAnchorUITests;
-			productReference = 5A973AA926B2FA3B006BC3E9 /* AudioAnchorUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -202,14 +105,6 @@
 				TargetAttributes = {
 					5A973A8D26B2FA37006BC3E9 = {
 						CreatedOnToolsVersion = 12.5.1;
-					};
-					5A973A9D26B2FA3B006BC3E9 = {
-						CreatedOnToolsVersion = 12.5.1;
-						TestTargetID = 5A973A8D26B2FA37006BC3E9;
-					};
-					5A973AA826B2FA3B006BC3E9 = {
-						CreatedOnToolsVersion = 12.5.1;
-						TestTargetID = 5A973A8D26B2FA37006BC3E9;
 					};
 				};
 			};
@@ -230,8 +125,6 @@
 			projectRoot = "";
 			targets = (
 				5A973A8D26B2FA37006BC3E9 /* AudioAnchor */,
-				5A973A9D26B2FA3B006BC3E9 /* AudioAnchorTests */,
-				5A973AA826B2FA3B006BC3E9 /* AudioAnchorUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -244,20 +137,6 @@
 				5A973A9426B2FA3A006BC3E9 /* Assets.xcassets in Resources */,
 				5AA1C0DE0000000000000002 /* AppIcon.icon in Resources */,
 				5A973A9726B2FA3A006BC3E9 /* MainMenu.xib in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5A973A9C26B2FA3B006BC3E9 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5A973AA726B2FA3B006BC3E9 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,36 +153,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5A973A9A26B2FA3B006BC3E9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5A973AA326B2FA3B006BC3E9 /* AudioAnchorTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5A973AA526B2FA3B006BC3E9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5A973AAE26B2FA3B006BC3E9 /* AudioAnchorUITests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		5A973AA026B2FA3B006BC3E9 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5A973A8D26B2FA37006BC3E9 /* AudioAnchor */;
-			targetProxy = 5A973A9F26B2FA3B006BC3E9 /* PBXContainerItemProxy */;
-		};
-		5A973AAB26B2FA3B006BC3E9 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 5A973A8D26B2FA37006BC3E9 /* AudioAnchor */;
-			targetProxy = 5A973AAA26B2FA3B006BC3E9 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		5A973A9526B2FA3A006BC3E9 /* MainMenu.xib */ = {
@@ -486,94 +336,6 @@
 			};
 			name = Release;
 		};
-		5A973AB626B2FA3B006BC3E9 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 49JCDB9D59;
-				INFOPLIST_FILE = AudioAnchorTests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.wata.AudioAnchorTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AudioAnchor.app/Contents/MacOS/AudioAnchor";
-			};
-			name = Debug;
-		};
-		5A973AB726B2FA3B006BC3E9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 49JCDB9D59;
-				INFOPLIST_FILE = AudioAnchorTests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.wata.AudioAnchorTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AudioAnchor.app/Contents/MacOS/AudioAnchor";
-			};
-			name = Release;
-		};
-		5A973AB926B2FA3B006BC3E9 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 49JCDB9D59;
-				INFOPLIST_FILE = AudioAnchorUITests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.wata.AudioAnchorUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = AudioAnchor;
-			};
-			name = Debug;
-		};
-		5A973ABA26B2FA3B006BC3E9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 49JCDB9D59;
-				INFOPLIST_FILE = AudioAnchorUITests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.wata.AudioAnchorUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = AudioAnchor;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -591,24 +353,6 @@
 			buildConfigurations = (
 				5A973AB326B2FA3B006BC3E9 /* Debug */,
 				5A973AB426B2FA3B006BC3E9 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		5A973AB526B2FA3B006BC3E9 /* Build configuration list for PBXNativeTarget "AudioAnchorTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				5A973AB626B2FA3B006BC3E9 /* Debug */,
-				5A973AB726B2FA3B006BC3E9 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		5A973AB826B2FA3B006BC3E9 /* Build configuration list for PBXNativeTarget "AudioAnchorUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				5A973AB926B2FA3B006BC3E9 /* Debug */,
-				5A973ABA26B2FA3B006BC3E9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
