@@ -160,21 +160,42 @@ struct AudioProcess {
     }
 }
 
-/// 解除には登録時と同じブロックを渡す必要があるため、ブロックごと保持し、解放されたときに解除する
+/**
+ ブロックで登録する AudioObjectAddPropertyListenerBlock は、Swift から解除すると noErr を返すのに解除されず、
+ 作り直すたびに古い監視が溜まって1回の変化で何十回も呼ばれる (2026-12-31 に確認)。そのため C の関数で登録する。
+ 通知は Core Audio のスレッドから届き、解放と行き違うことがあるため、ポインタではなく番号を渡してメインスレッドで引き当てる。
+ 生成と解放はメインスレッドで行う
+ */
 final class AudioPropertyObservation {
+    private static var handlers = [Int: () -> Void]()
+    private static var lastID = 0
+    private static let listener: AudioObjectPropertyListenerProc = { _, _, _, clientData in
+        let id = Int(bitPattern: clientData)
+        DispatchQueue.main.async {
+            AudioPropertyObservation.handlers[id]?()
+        }
+        return noErr
+    }
+
+    private let id: Int
     private let objectID: AudioObjectID
     private var address: AudioObjectPropertyAddress
-    private let block: AudioObjectPropertyListenerBlock
 
     fileprivate init(objectID: AudioObjectID, selector: AudioObjectPropertySelector, handler: @escaping () -> Void) {
+        Self.lastID += 1
+        id = Self.lastID
         self.objectID = objectID
         address = AudioObjectPropertyAddress(selector: selector)
-        block = { _, _ in handler() }
-        AudioObjectAddPropertyListenerBlock(objectID, &address, .main, block)
+        Self.handlers[id] = handler
+        let status = AudioObjectAddPropertyListener(objectID, &address, Self.listener, UnsafeMutableRawPointer(bitPattern: id))
+        if status != noErr {
+            Logger.app.error("Failed to observe audio property \(selector, privacy: .public): \(status, privacy: .public)")
+        }
     }
 
     deinit {
-        AudioObjectRemovePropertyListenerBlock(objectID, &address, .main, block)
+        AudioObjectRemovePropertyListener(objectID, &address, Self.listener, UnsafeMutableRawPointer(bitPattern: id))
+        Self.handlers[id] = nil
     }
 }
 

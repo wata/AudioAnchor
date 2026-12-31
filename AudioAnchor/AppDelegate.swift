@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
      固定先が使えない状態の表示を更新するため、Bluetooth の接続・切断を監視する
      */
     private var bluetoothConnectNotification: IOBluetoothUserNotification?
-    private var bluetoothDisconnectNotifications = [IOBluetoothUserNotification]()
+    private var bluetoothDisconnectNotifications = [String: IOBluetoothUserNotification]()
     private var currentDevices = [AudioDirection: [AudioDevice]]()
     private lazy var statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private lazy var icon: NSImage = {
@@ -88,8 +88,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // IOBluetoothUserNotification は解放しても解除されないため、明示的に解除する
         bluetoothConnectNotification?.unregister()
         bluetoothConnectNotification = nil
-        bluetoothDisconnectNotifications.forEach { $0.unregister() }
-        bluetoothDisconnectNotifications = []
+        bluetoothDisconnectNotifications.values.forEach { $0.unregister() }
+        bluetoothDisconnectNotifications = [:]
     }
 
     /**
@@ -308,15 +308,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /**
-     切断通知は機器ごとにしか登録できないため、接続を受けるたびに登録する。
+     切断通知は機器ごとにしか登録できないため、接続を受けたときに登録する。
+     同じ機器の接続通知が続けて届くことがあるため、重ならないよう前の登録を外してから登録し直す。
      登録時点で接続済みの機器の通知はメインスレッドに届くが、その後の接続は IOBluetooth 内部のキューから届き、
      そのままメニューを更新するとクラッシュするため、メインスレッドに移してから処理する
      */
     @objc private func bluetoothDeviceConnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            if let disconnectNotification = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDeviceDisconnected(_:device:))) {
-                bluetoothDisconnectNotifications.append(disconnectNotification)
+            if let address = device.addressString {
+                bluetoothDisconnectNotifications[address]?.unregister()
+                bluetoothDisconnectNotifications[address] = device.register(forDisconnectNotification: self, selector: #selector(bluetoothDeviceDisconnected(_:device:)))
             }
             update()
         }
@@ -327,7 +329,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             notification.unregister()
-            bluetoothDisconnectNotifications.removeAll { $0 === notification }
+            if let address = device.addressString {
+                bluetoothDisconnectNotifications[address] = nil
+            }
             update()
         }
     }
